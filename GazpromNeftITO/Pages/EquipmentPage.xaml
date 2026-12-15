@@ -1,0 +1,272 @@
+<Page x:Class="GazpromNeftITO.Pages.EquipmentPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Оборудование"
+      Loaded="Page_Loaded">
+    <Grid Margin="28,24,28,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Оборудование компании" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Единый реестр техники: модели, статусы, договоры поставки, поставщики, программное обеспечение и перемещения."
+                       Style="{StaticResource PageSubtitle}" />
+        </StackPanel>
+
+        <Border x:Name="ReadOnlyBanner" Grid.Row="1" Background="#FFF8E1" BorderBrush="#F2D48A"
+                BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12"
+                Visibility="Collapsed">
+            <TextBlock Text="Режим просмотра. Добавлять и изменять оборудование и связанные справочники может только специалист ИТ-поддержки."
+                       Foreground="#6B5A24" FontSize="13" TextWrapping="Wrap" />
+        </Border>
+
+        <TabControl Grid.Row="2" x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged">
+
+            <!-- Основной реестр оборудования -->
+            <TabItem Header="Оборудование">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <WrapPanel Grid.Column="0" Orientation="Horizontal">
+                            <TextBlock Text="Поиск:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox x:Name="SearchTextBox" Width="200" TextChanged="Filter_Changed"
+                                     ToolTip="Инвентарный или серийный номер, модель, производитель" />
+                            <TextBlock Text="Статус:" VerticalAlignment="Center" Margin="8,0,6,0" />
+                            <ComboBox x:Name="StatusFilterComboBox" Width="150"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectionChanged="Filter_Changed" />
+                            <TextBlock Text="Категория:" VerticalAlignment="Center" Margin="8,0,6,0" />
+                            <ComboBox x:Name="CategoryFilterComboBox" Width="140"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectionChanged="Filter_Changed" />
+                            <TextBlock Text="Сортировка:" VerticalAlignment="Center" Margin="8,0,6,0" />
+                            <ComboBox x:Name="SortComboBox" Width="165" SelectionChanged="Filter_Changed"
+                                      ToolTip="Порядок вывода оборудования">
+                                <ComboBoxItem Content="Инв. номер ↑" Tag="inventoryAsc" IsSelected="True" />
+                                <ComboBoxItem Content="Инв. номер ↓" Tag="inventoryDesc" />
+                                <ComboBoxItem Content="Модель" Tag="model" />
+                                <ComboBoxItem Content="Производитель" Tag="manufacturer" />
+                                <ComboBoxItem Content="Статус" Tag="status" />
+                                <ComboBoxItem Content="Категория" Tag="category" />
+                            </ComboBox>
+                            <Button Content="Сбросить" Click="ResetFiltersButton_Click" />
+                        </WrapPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="Добавить" Style="{StaticResource AccentButton}"
+                                    Click="AddEquipmentButton_Click"
+                                    IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                            <Button Content="Изменить" Click="EditEquipmentButton_Click"
+                                    IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                            <Button Content="Удалить" Style="{StaticResource DangerButton}"
+                                    Click="DeleteEquipmentButton_Click"
+                                    IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <DataGrid Grid.Row="1" x:Name="EquipmentGrid" AutoGenerateColumns="False"
+                              MouseDoubleClick="EquipmentGrid_MouseDoubleClick"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Инв. номер" Binding="{Binding InventoryNumber}" Width="105" />
+                            <DataGridTextColumn Header="Серийный номер" Binding="{Binding SerialNumber}" Width="145" />
+                            <DataGridTextColumn Header="Модель" Binding="{Binding ModelName}" Width="180" />
+                            <DataGridTextColumn Header="Производитель" Binding="{Binding ManufacturerName}" Width="125" />
+                            <DataGridTextColumn Header="Категория" Binding="{Binding CategoryName}" Width="120" />
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}" Width="105" />
+                            <DataGridTextColumn Header="Договор" Binding="{Binding ContractNumber}" Width="120" />
+                            <DataGridTextColumn Header="Поставщик" Binding="{Binding SupplierName}" Width="150" />
+                            <DataGridTextColumn Header="Кабинет" Binding="{Binding CurrentLocation}" Width="180" />
+                            <DataGridTextColumn Header="Сотрудник" Binding="{Binding CurrentEmployee}" Width="170" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal">
+                        <TextBlock x:Name="EquipmentCountText" Style="{StaticResource MutedText}" />
+                        <TextBlock Text="Двойной щелчок по строке открывает карточку оборудования (при наличии прав)."
+                                   Style="{StaticResource MutedText}" Margin="20,0,0,0" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- Модели -->
+            <TabItem Header="Модели">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить модель" Style="{StaticResource AccentButton}" Tag="Models"
+                                Click="AuxAddButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Изменить" Tag="Models" Click="AuxEditButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Удалить" Tag="Models" Style="{StaticResource DangerButton}"
+                                Click="AuxDeleteButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" x:Name="ModelsGrid" AutoGenerateColumns="True"
+                              AutoGeneratingColumn="AuxGrid_AutoGeneratingColumn" />
+                    <TextBlock Grid.Row="2" x:Name="ModelsCountText" Style="{StaticResource MutedText}" />
+                </Grid>
+            </TabItem>
+
+            <!-- Статусы -->
+            <TabItem Header="Статусы">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить статус" Style="{StaticResource AccentButton}" Tag="Statuses"
+                                Click="AuxAddButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Изменить" Tag="Statuses" Click="AuxEditButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Удалить" Tag="Statuses" Style="{StaticResource DangerButton}"
+                                Click="AuxDeleteButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" x:Name="StatusesGrid" AutoGenerateColumns="True"
+                              AutoGeneratingColumn="AuxGrid_AutoGeneratingColumn" />
+                    <TextBlock Grid.Row="2" x:Name="StatusesCountText" Style="{StaticResource MutedText}" />
+                </Grid>
+            </TabItem>
+
+            <!-- Договоры -->
+            <TabItem Header="Договоры">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить договор" Style="{StaticResource AccentButton}" Tag="Contracts"
+                                Click="AuxAddButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Изменить" Tag="Contracts" Click="AuxEditButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Удалить" Tag="Contracts" Style="{StaticResource DangerButton}"
+                                Click="AuxDeleteButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" x:Name="ContractsGrid" AutoGenerateColumns="True"
+                              AutoGeneratingColumn="AuxGrid_AutoGeneratingColumn" />
+                    <TextBlock Grid.Row="2" x:Name="ContractsCountText" Style="{StaticResource MutedText}" />
+                </Grid>
+            </TabItem>
+
+            <!-- Поставщики -->
+            <TabItem Header="Поставщики">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить поставщика" Style="{StaticResource AccentButton}" Tag="Suppliers"
+                                Click="AuxAddButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Изменить" Tag="Suppliers" Click="AuxEditButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Удалить" Tag="Suppliers" Style="{StaticResource DangerButton}"
+                                Click="AuxDeleteButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" x:Name="SuppliersGrid" AutoGenerateColumns="True"
+                              AutoGeneratingColumn="AuxGrid_AutoGeneratingColumn" />
+                    <TextBlock Grid.Row="2" x:Name="SuppliersCountText" Style="{StaticResource MutedText}" />
+                </Grid>
+            </TabItem>
+
+            <!-- Лицензии ПО -->
+            <TabItem Header="ПО">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить ПО" Style="{StaticResource AccentButton}" Tag="Software"
+                                Click="AuxAddButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Изменить" Tag="Software" Click="AuxEditButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Удалить" Tag="Software" Style="{StaticResource DangerButton}"
+                                Click="AuxDeleteButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" x:Name="SoftwareGrid" AutoGenerateColumns="True"
+                              AutoGeneratingColumn="AuxGrid_AutoGeneratingColumn" />
+                    <TextBlock Grid.Row="2" x:Name="SoftwareCountText" Style="{StaticResource MutedText}" />
+                </Grid>
+            </TabItem>
+
+            <!-- Установленное ПО -->
+            <TabItem Header="Установленное ПО">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Установить ПО" Style="{StaticResource AccentButton}" Tag="Installed"
+                                Click="AuxAddButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Удалить запись" Tag="Installed" Style="{StaticResource DangerButton}"
+                                Click="AuxDeleteButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" x:Name="InstalledGrid" AutoGenerateColumns="True"
+                              AutoGeneratingColumn="AuxGrid_AutoGeneratingColumn" />
+                    <TextBlock Grid.Row="2" x:Name="InstalledCountText" Style="{StaticResource MutedText}" />
+                </Grid>
+            </TabItem>
+
+            <!-- Перемещения -->
+            <TabItem Header="Перемещения">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Добавить перемещение" Style="{StaticResource AccentButton}" Tag="Movements"
+                                Click="AuxAddButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Изменить" Tag="Movements" Click="AuxEditButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                        <Button Content="Удалить" Tag="Movements" Style="{StaticResource DangerButton}"
+                                Click="AuxDeleteButton_Click"
+                                IsEnabled="{Binding CanManageEquipment, RelativeSource={RelativeSource AncestorType=Page}}" />
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" x:Name="MovementsGrid" AutoGenerateColumns="True"
+                              AutoGeneratingColumn="AuxGrid_AutoGeneratingColumn" />
+                    <TextBlock Grid.Row="2" x:Name="MovementsCountText" Style="{StaticResource MutedText}" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Page>

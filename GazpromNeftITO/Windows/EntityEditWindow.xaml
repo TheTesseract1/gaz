@@ -1,0 +1,39 @@
+<Window x:Class="GazpromNeftITO.Windows.EntityEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Редактирование"
+        Width="540"
+        SizeToContent="Height"
+        MaxHeight="760"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="{StaticResource MainBackgroundBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource AccentDarkBrush}" Padding="24,18">
+            <StackPanel>
+                <TextBlock x:Name="TitleText" FontSize="22" FontWeight="Bold" Foreground="White" />
+                <TextBlock x:Name="SubtitleText" FontSize="13" Foreground="#D7E7F5"
+                           TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="560">
+            <StackPanel x:Name="FieldsPanel" Margin="24,16,24,8" />
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="24,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Отмена" Click="CancelButton_Click" />
+                <Button Content="Сохранить" Style="{StaticResource AccentButton}" Click="SaveButton_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,30 @@
+<Page x:Class="GazpromNeftITO.Pages.ReferencesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Справочники"
+      Loaded="Page_Loaded">
+    <Grid Margin="28,24,28,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Все справочники и журналы" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Полный просмотр таблиц базы данных. Доступен каждому авторизованному сотруднику; изменение выполняется в профильных разделах."
+                           Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Content="Обновить" Click="RefreshButton_Click" />
+                <Button Content="Экспорт в CSV" Style="{StaticResource AccentButton}" Click="ExportButton_Click" />
+            </StackPanel>
+        </Grid>
+
+        <TabControl Grid.Row="1" x:Name="TablesTabControl" />
+    </Grid>
+</Page>
