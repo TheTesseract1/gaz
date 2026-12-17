@@ -9,14 +9,9 @@ namespace GazpromNeftITO.Pages;
 
 public partial class LoginPage : Page
 {
-    private readonly IAuthService _authService;
-    private readonly MainWindow _shell;
-
-    public LoginPage(IAuthService authService, MainWindow shell)
+    public LoginPage()
     {
         InitializeComponent();
-        _authService = authService;
-        _shell = shell;
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -59,7 +54,7 @@ public partial class LoginPage : Page
 
         try
         {
-            Employee? employee = await Task.Run(() => _authService.Authenticate(email, password));
+            Employee? employee = await Task.Run(() => DataService.FindEmployee(email, password));
             if (employee is null)
             {
                 Messages.ShowWarning(
@@ -71,7 +66,7 @@ public partial class LoginPage : Page
             }
 
             Session.Login(employee);
-            _shell.ShowShell();
+            ((MainWindow)Application.Current.MainWindow).ShowShell();
         }
         catch (Exception exception)
         {

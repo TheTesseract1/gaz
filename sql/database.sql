@@ -51,7 +51,7 @@ CREATE TABLE `Departments` (
 
 LOCK TABLES `Departments` WRITE;
 /*!40000 ALTER TABLE `Departments` DISABLE KEYS */;
-INSERT INTO `Departments` VALUES (1,'╨Ю╤В╨┤╨╡╨╗ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╤А╨░╨▒╨╛╤З╨╕╤Е ╨╝╨╡╤Б╤В'),(2,'╨С╤Г╤Е╨│╨░╨╗╤В╨╡╤А╨╕╤П'),(3,'╨Ю╤В╨┤╨╡╨╗ ╨║╨░╨┤╤А╨╛╨▓'),(4,'╨в╨╡╤Е╨╜╨╕╨║-╤Н╨╗╨╡╨║╤В╤А╨╕╨║');
+INSERT INTO `Departments` VALUES (1,'Отдел поддержки рабочих мест'),(2,'Бухгалтерия'),(3,'Отдел кадров'),(4,'Техник-электрик');
 /*!40000 ALTER TABLE `Departments` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -105,7 +105,7 @@ CREATE TABLE `Positions` (
 
 LOCK TABLES `Positions` WRITE;
 /*!40000 ALTER TABLE `Positions` DISABLE KEYS */;
-INSERT INTO `Positions` VALUES (1,'╨б╨┐╨╡╤Ж╨╕╨░╨╗╨╕╤Б╤В ╨Ш╨в-╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕'),(2,'╨У╨╗╨░╨▓╨╜╤Л╨╣ ╨▒╤Г╤Е╨│╨░╨╗╤В╨╡╤А'),(3,'╨б╨┐╨╡╤Ж╨╕╨░╨╗╨╕╤Б╤В ╨┐╨╛ ╨║╨░╨┤╤А╨░╨╝'),(4,'╨о╤А╨╕╤Б╨║╨╛╨╜╤Б╤Г╨╗╤М╤В'),(5,'╨Э╨░╤З╨░╨╗╤М╨╜╨╕╨║ ╨╛╤В╨┤╨╡╨╗╨░');
+INSERT INTO `Positions` VALUES (1,'Специалист ИТ-поддержки'),(2,'Главный бухгалтер'),(3,'Специалист по кадрам'),(4,'Юрисконсульт'),(5,'Начальник отдела');
 /*!40000 ALTER TABLE `Positions` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -159,7 +159,7 @@ CREATE TABLE `Categories` (
 
 LOCK TABLES `Categories` WRITE;
 /*!40000 ALTER TABLE `Categories` DISABLE KEYS */;
-INSERT INTO `Categories` VALUES (1,'╨Э╨╛╤Г╤В╨▒╤Г╨║'),(2,'╨б╨╕╤Б╤В╨╡╨╝╨╜╤Л╨╣ ╨▒╨╗╨╛╨║'),(3,'╨Ь╨╛╨╜╨╕╤В╨╛╤А'),(4,'╨Ь╨д╨г');
+INSERT INTO `Categories` VALUES (1,'Ноутбук'),(2,'Системный блок'),(3,'Монитор'),(4,'МФУ');
 /*!40000 ALTER TABLE `Categories` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -271,7 +271,7 @@ CREATE TABLE `Suppliers` (
 
 LOCK TABLES `Suppliers` WRITE;
 /*!40000 ALTER TABLE `Suppliers` DISABLE KEYS */;
-INSERT INTO `Suppliers` VALUES (1,'╨Ю╨Ю╨Ю \"╨в╨╡╤Е╨╜╨╛╨Я╨╛╤Б╤В╨░╨▓╨║╨░\"','╨б╨╛╨║╨╛╨╗╨╛╨▓ ╨Р╨╗╨╡╨║╤Б╨╡╨╣ ╨Т╨╕╨║╤В╨╛╤А╨╛╨▓╨╕╤З','+7 (846) 200-11-22','sales@technopostavka.ru','6316123456'),(2,'╨Р╨Ю \"╨а╨╡╨│╨╕╨╛╨╜╨Ш╨в\"','╨Ь╨╛╤А╨╛╨╖╨╛╨▓╨░ ╨Х╨╗╨╡╨╜╨░ ╨б╨╡╤А╨│╨╡╨╡╨▓╨╜╨░','+7 (846) 200-33-44','info@regionit.ru','6317654321');
+INSERT INTO `Suppliers` VALUES (1,'ООО \"ТехноПоставка\"','Соколов Алексей Викторович','+7 (846) 200-11-22','sales@technopostavka.ru','6316123456'),(2,'АО \"РегионИТ\"','Морозова Елена Сергеевна','+7 (846) 200-33-44','info@regionit.ru','6317654321');
 /*!40000 ALTER TABLE `Suppliers` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -325,7 +325,7 @@ CREATE TABLE `Statuses` (
 
 LOCK TABLES `Statuses` WRITE;
 /*!40000 ALTER TABLE `Statuses` DISABLE KEYS */;
-INSERT INTO `Statuses` VALUES (1,'╨Т ╤А╨░╨▒╨╛╤В╨╡'),(2,'╨Э╨░ ╤Б╨║╨╗╨░╨┤╨╡'),(3,'╨Т ╤А╨╡╨╝╨╛╨╜╤В╨╡'),(4,'╨б╨┐╨╕╤Б╨░╨╜╨╛');
+INSERT INTO `Statuses` VALUES (1,'В работе'),(2,'На складе'),(3,'В ремонте'),(4,'Списано');
 /*!40000 ALTER TABLE `Statuses` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -380,7 +380,7 @@ CREATE TABLE `Locations` (
 
 LOCK TABLES `Locations` WRITE;
 /*!40000 ALTER TABLE `Locations` DISABLE KEYS */;
-INSERT INTO `Locations` VALUES (1,'301','╨Ъ╨░╨▒╨╕╨╜╨╡╤В ╨╛╤В╨┤╨╡╨╗╨░ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╤А╨░╨▒╨╛╤З╨╕╤Е ╨╝╨╡╤Б╤В'),(2,'204','╨С╤Г╤Е╨│╨░╨╗╤В╨╡╤А╨╕╤П'),(3,'210','╨Ю╤В╨┤╨╡╨╗ ╨║╨░╨┤╤А╨╛╨▓'),(4,'405','╨б╨║╨╗╨░╨┤ ╨╛╨▒╨╛╤А╤Г╨┤╨╛╨▓╨░╨╜╨╕╤П');
+INSERT INTO `Locations` VALUES (1,'301','Кабинет отдела поддержки рабочих мест'),(2,'204','Бухгалтерия'),(3,'210','Отдел кадров'),(4,'405','Склад оборудования');
 /*!40000 ALTER TABLE `Locations` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -445,7 +445,7 @@ CREATE TABLE `Employees` (
 
 LOCK TABLES `Employees` WRITE;
 /*!40000 ALTER TABLE `Employees` DISABLE KEYS */;
-INSERT INTO `Employees` VALUES (1,'╨Ш╨▓╨░╨╜','╨Ш╨▓╨░╨╜╨╛╨▓','╨Ш╨▓╨░╨╜╨╛╨▓╨╕╤З',1,1,'+7 (927) 100-01-01','i.ivanov@gpn-ito.local','root123'),(2,'╨Р╨╜╨╜╨░','╨Я╨╡╤В╤А╨╛╨▓╨░','╨б╨╡╤А╨│╨╡╨╡╨▓╨╜╨░',2,2,'+7 (927) 100-01-02','a.petrova@gpn-ito.local','root123'),(3,'╨Ф╨╝╨╕╤В╤А╨╕╨╣','╨б╨╕╨┤╨╛╤А╨╛╨▓','╨Ю╨╗╨╡╨│╨╛╨▓╨╕╤З',3,3,'+7 (927) 100-01-03','d.sidorov@gpn-ito.local','root123'),(4,'╨Ь╨░╤А╨╕╤П','╨Т╨╛╨╗╨║╨╛╨▓╨░','╨Р╨╜╨┤╤А╨╡╨╡╨▓╨╜╨░',1,5,'+7 (927) 100-01-04','m.volkova@gpn-ito.local','root123');
+INSERT INTO `Employees` VALUES (1,'Иван','Иванов','Иванович',1,1,'+7 (927) 100-01-01','i.ivanov@gpn-ito.local','root123'),(2,'Анна','Петрова','Сергеевна',2,2,'+7 (927) 100-01-02','a.petrova@gpn-ito.local','root123'),(3,'Дмитрий','Сидоров','Олегович',3,3,'+7 (927) 100-01-03','d.sidorov@gpn-ito.local','root123'),(4,'Мария','Волкова','Андреевна',1,5,'+7 (927) 100-01-04','m.volkova@gpn-ito.local','root123');
 /*!40000 ALTER TABLE `Employees` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -565,7 +565,7 @@ CREATE TABLE `Purchase_Contracts` (
 
 LOCK TABLES `Purchase_Contracts` WRITE;
 /*!40000 ALTER TABLE `Purchase_Contracts` DISABLE KEYS */;
-INSERT INTO `Purchase_Contracts` VALUES (1,'╨Ф╨У-2026-014','2026-02-10',1),(2,'╨Ф╨У-2026-028','2026-05-18',2);
+INSERT INTO `Purchase_Contracts` VALUES (1,'ДГ-2026-014','2026-02-10',1),(2,'ДГ-2026-028','2026-05-18',2);
 /*!40000 ALTER TABLE `Purchase_Contracts` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -689,7 +689,7 @@ CREATE TABLE `Repair_History` (
 
 LOCK TABLES `Repair_History` WRITE;
 /*!40000 ALTER TABLE `Repair_History` DISABLE KEYS */;
-INSERT INTO `Repair_History` VALUES (1,4,'╨Ч╨░╨╝╨╡╨╜╨░ ╤В╨╡╤А╨╝╨╛╨┐╨░╤Б╤В╤Л, ╤З╨╕╤Б╤В╨║╨░ ╤Б╨╕╤Б╤В╨╡╨╝╤Л ╨╛╤Е╨╗╨░╨╢╨┤╨╡╨╜╨╕╤П ╨╕ ╨┤╨╕╨░╨│╨╜╨╛╤Б╤В╨╕╨║╨░ ╨┐╨╕╤В╨░╨╜╨╕╤П',3400.00,'2026-12-01');
+INSERT INTO `Repair_History` VALUES (1,4,'Замена термопасты, чистка системы охлаждения и диагностика питания',3400.00,'2026-12-01');
 /*!40000 ALTER TABLE `Repair_History` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

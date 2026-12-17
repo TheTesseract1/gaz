@@ -10,20 +10,16 @@ namespace GazpromNeftITO.Pages;
 
 public partial class EmployeesPage : Page
 {
-    private readonly IEmployeeService _employeeService;
-    private readonly IAuthorizationService _authorization;
     private bool _loaded;
 
-    public EmployeesPage(IEmployeeService employeeService, IAuthorizationService authorization)
+    public EmployeesPage()
     {
         InitializeComponent();
-        _employeeService = employeeService;
-        _authorization = authorization;
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
-        bool canManage = _authorization.CanManageEmployees;
+        bool canManage = Access.CanManageEmployees;
         AddButton.IsEnabled = canManage;
         EditButton.IsEnabled = canManage;
         DeleteButton.IsEnabled = canManage;
@@ -32,7 +28,7 @@ public partial class EmployeesPage : Page
         try
         {
             List<LookupItem> departments = new() { new LookupItem { Id = 0, Name = "Все отделы" } };
-            departments.AddRange(_employeeService.GetDepartments());
+            departments.AddRange(DataService.GetDepartments());
             DepartmentFilterComboBox.ItemsSource = departments;
             DepartmentFilterComboBox.SelectedValue = 0;
         }
@@ -52,7 +48,7 @@ public partial class EmployeesPage : Page
 
         try
         {
-            List<Employee> employees = _employeeService.GetAll(SearchTextBox.Text);
+            List<Employee> employees = DataService.GetEmployees(SearchTextBox.Text);
 
             if (DepartmentFilterComboBox.SelectedValue is int departmentId && departmentId > 0)
                 employees = employees.Where(item => item.DepartmentId == departmentId).ToList();
@@ -107,13 +103,13 @@ public partial class EmployeesPage : Page
 
     private void AddButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_authorization.CanManageEmployees)
+        if (!Access.CanManageEmployees)
             return;
 
         try
         {
-            List<LookupItem> departments = _employeeService.GetDepartments();
-            List<LookupItem> positions = _employeeService.GetPositions();
+            List<LookupItem> departments = DataService.GetDepartments();
+            List<LookupItem> positions = DataService.GetPositions();
 
             EntityEditWindow dialog = new(
                 "Новый сотрудник",
@@ -146,7 +142,7 @@ public partial class EmployeesPage : Page
                 Password = GetString(dialog.Values, "password")
             };
 
-            _employeeService.Add(employee);
+            DataService.AddEmployee(employee);
             Messages.ShowInfo("Сотрудник добавлен. Теперь он может войти в систему по своей почте и паролю.");
             LoadEmployees();
         }
@@ -166,7 +162,7 @@ public partial class EmployeesPage : Page
 
     private void EditButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_authorization.CanManageEmployees)
+        if (!Access.CanManageEmployees)
             return;
 
         if (EmployeesGrid.SelectedItem is not Employee employee)
@@ -177,8 +173,8 @@ public partial class EmployeesPage : Page
 
         try
         {
-            List<LookupItem> departments = _employeeService.GetDepartments();
-            List<LookupItem> positions = _employeeService.GetPositions();
+            List<LookupItem> departments = DataService.GetDepartments();
+            List<LookupItem> positions = DataService.GetPositions();
 
             Dictionary<string, object?> initial = new()
             {
@@ -220,7 +216,7 @@ public partial class EmployeesPage : Page
             employee.PositionId = GetInt(dialog.Values, "positionId");
 
             string newPassword = GetString(dialog.Values, "password");
-            _employeeService.Update(employee, string.IsNullOrWhiteSpace(newPassword) ? null : newPassword);
+            DataService.UpdateEmployee(employee, string.IsNullOrWhiteSpace(newPassword) ? null : newPassword);
             Messages.ShowInfo("Данные сотрудника сохранены.");
             LoadEmployees();
         }
@@ -240,7 +236,7 @@ public partial class EmployeesPage : Page
 
     private void DeleteButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_authorization.CanManageEmployees)
+        if (!Access.CanManageEmployees)
             return;
 
         if (EmployeesGrid.SelectedItem is not Employee employee)
@@ -255,7 +251,7 @@ public partial class EmployeesPage : Page
 
         try
         {
-            _employeeService.Delete(employee.Id);
+            DataService.DeleteEmployee(employee.Id);
             Messages.ShowInfo("Сотрудник удалён.");
             LoadEmployees();
         }
@@ -275,7 +271,7 @@ public partial class EmployeesPage : Page
 
     private void EmployeesGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (_authorization.CanManageEmployees && EmployeesGrid.SelectedItem is Employee)
+        if (Access.CanManageEmployees && EmployeesGrid.SelectedItem is Employee)
             EditButton_Click(sender, e);
     }
 

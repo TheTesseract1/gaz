@@ -1,10 +1,6 @@
 using System.Data;
-using System.Globalization;
-using System.IO;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using Microsoft.Win32;
 using GazpromNeftITO.Data;
 using GazpromNeftITO.Logic;
 using GazpromNeftITO.Models;
@@ -13,14 +9,11 @@ namespace GazpromNeftITO.Pages;
 
 public partial class ReferencesPage : Page
 {
-    private readonly IReferenceService _referenceService;
-    private readonly Dictionary<TabItem, DataTable> _tables = new();
     private bool _loaded;
 
-    public ReferencesPage(IReferenceService referenceService)
+    public ReferencesPage()
     {
         InitializeComponent();
-        _referenceService = referenceService;
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -34,19 +27,17 @@ public partial class ReferencesPage : Page
     private void BuildTabs()
     {
         TablesTabControl.Items.Clear();
-        _tables.Clear();
 
         try
         {
-            foreach (ReferenceTableInfo info in _referenceService.GetTables())
+            foreach (ReferenceTableInfo info in DataService.GetReferenceTables())
             {
-                DataTable table = _referenceService.GetTable(info.Table);
+                DataTable table = DataService.GetReferenceTable(info.Table);
 
                 DataGrid grid = new()
                 {
                     ItemsSource = table.DefaultView,
                     AutoGenerateColumns = true,
-                    Tag = table,
                     Margin = new Thickness(0, 8, 0, 8)
                 };
                 grid.AutoGeneratingColumn += DataGrid_AutoGeneratingColumn;
@@ -82,7 +73,6 @@ public partial class ReferencesPage : Page
                     Tag = info
                 };
 
-                _tables[tab] = table;
                 TablesTabControl.Items.Add(tab);
             }
 
@@ -102,72 +92,4 @@ public partial class ReferencesPage : Page
     }
 
     private void RefreshButton_Click(object sender, RoutedEventArgs e) => BuildTabs();
-
-    private void ExportButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (TablesTabControl.SelectedItem is not TabItem selectedTab ||
-            !_tables.TryGetValue(selectedTab, out DataTable? table))
-        {
-            Messages.ShowWarning("Выберите таблицу для экспорта.");
-            return;
-        }
-
-        string title = selectedTab.Header?.ToString() ?? "Справочник";
-        SaveFileDialog dialog = new()
-        {
-            Title = "Экспорт таблицы в CSV",
-            FileName = SanitizeFileName(title) + ".csv",
-            Filter = "CSV-файл (*.csv)|*.csv|Все файлы (*.*)|*.*",
-            DefaultExt = ".csv",
-            AddExtension = true,
-            OverwritePrompt = true
-        };
-
-        if (dialog.ShowDialog() != true)
-            return;
-
-        try
-        {
-            StringBuilder builder = new();
-
-            List<DataColumn> columns = table.Columns
-                .Cast<DataColumn>()
-                .Where(column => !column.ColumnName.StartsWith('_'))
-                .ToList();
-
-            builder.AppendLine(string.Join(";", columns.Select(column => Escape(column.ColumnName))));
-
-            foreach (DataRow row in table.Rows)
-            {
-                IEnumerable<string> values = columns.Select(column =>
-                {
-                    object value = row[column];
-                    if (value == DBNull.Value)
-                        return string.Empty;
-                    if (value is DateTime date)
-                        return date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
-                    return Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
-                });
-
-                builder.AppendLine(string.Join(";", values.Select(Escape)));
-            }
-
-            File.WriteAllText(dialog.FileName, builder.ToString(), new UTF8Encoding(true));
-            Messages.ShowInfo($"Таблица «{title}» экспортирована в файл:\n{dialog.FileName}");
-        }
-        catch (Exception exception)
-        {
-            Messages.ShowError($"Не удалось сохранить файл.\n\n{exception.Message}");
-        }
-    }
-
-    private static string Escape(string value) =>
-        $"\"{value.Replace("\"", "\"\"")}\"";
-
-    private static string SanitizeFileName(string name)
-    {
-        foreach (char invalid in Path.GetInvalidFileNameChars())
-            name = name.Replace(invalid, '_');
-        return name;
-    }
 }

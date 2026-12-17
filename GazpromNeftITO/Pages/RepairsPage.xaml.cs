@@ -11,24 +11,17 @@ namespace GazpromNeftITO.Pages;
 
 public partial class RepairsPage : Page
 {
-    private readonly IRepairService _repairService;
-    private readonly IEquipmentService _equipmentService;
-    private readonly IAuthorizationService _authorization;
     private bool _loaded;
 
-    public RepairsPage(IRepairService repairService, IEquipmentService equipmentService,
-        IAuthorizationService authorization)
+    public RepairsPage()
     {
         InitializeComponent();
-        _repairService = repairService;
-        _equipmentService = equipmentService;
-        _authorization = authorization;
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
         _loaded = true;
-        bool canManage = _authorization.CanManageRepairs;
+        bool canManage = Access.CanManageRepairs;
 
         AddButton.IsEnabled = canManage;
         EditButton.IsEnabled = canManage;
@@ -47,7 +40,7 @@ public partial class RepairsPage : Page
 
         try
         {
-            List<RepairItem> repairs = _repairService.GetAll(SearchTextBox.Text);
+            List<RepairItem> repairs = DataService.GetRepairs(SearchTextBox.Text);
 
             string period = GetSelectedTag(PeriodComboBox, "all");
             DateTime today = DateTime.Today;
@@ -120,7 +113,7 @@ public partial class RepairsPage : Page
 
     private void AddButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_authorization.CanManageRepairs)
+        if (!Access.CanManageRepairs)
             return;
 
         try
@@ -130,7 +123,7 @@ public partial class RepairsPage : Page
                 "Укажите оборудование, описание неисправности, стоимость и дату работ.",
                 new[]
                 {
-                    EditField.Choice("equipmentId", "Оборудование", _repairService.GetEquipmentLookup()),
+                    EditField.Choice("equipmentId", "Оборудование", DataService.GetEquipmentLookup()),
                     EditField.Multiline("faultDescription", "Описание неисправности", required: true),
                     EditField.Decimal("repairCost", "Стоимость ремонта, ₽", required: false),
                     EditField.Date("repairDate", "Дата ремонта", required: false)
@@ -147,7 +140,7 @@ public partial class RepairsPage : Page
                 RepairDate = GetDate(dialog.Values, "repairDate")
             };
 
-            if (TryRun(() => _repairService.Add(repair)))
+            if (TryRun(() => DataService.AddRepair(repair)))
             {
                 Messages.ShowInfo("Запись о ремонте добавлена.");
                 LoadRepairs();
@@ -161,7 +154,7 @@ public partial class RepairsPage : Page
 
     private void EditButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_authorization.CanManageRepairs)
+        if (!Access.CanManageRepairs)
             return;
 
         if (RepairsGrid.SelectedItem is not RepairItem repair)
@@ -185,7 +178,7 @@ public partial class RepairsPage : Page
                 "Измените данные записи о ремонте.",
                 new[]
                 {
-                    EditField.Choice("equipmentId", "Оборудование", _repairService.GetEquipmentLookup()),
+                    EditField.Choice("equipmentId", "Оборудование", DataService.GetEquipmentLookup()),
                     EditField.Multiline("faultDescription", "Описание неисправности", required: true),
                     EditField.Decimal("repairCost", "Стоимость ремонта, ₽", required: false),
                     EditField.Date("repairDate", "Дата ремонта", required: false)
@@ -203,7 +196,7 @@ public partial class RepairsPage : Page
                 RepairDate = GetDate(dialog.Values, "repairDate")
             };
 
-            if (TryRun(() => _repairService.Update(repair.Id, updated)))
+            if (TryRun(() => DataService.UpdateRepair(repair.Id, updated)))
             {
                 Messages.ShowInfo("Запись о ремонте сохранена.");
                 LoadRepairs();
@@ -217,7 +210,7 @@ public partial class RepairsPage : Page
 
     private void DeleteButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_authorization.CanManageRepairs)
+        if (!Access.CanManageRepairs)
             return;
 
         if (RepairsGrid.SelectedItem is not RepairItem repair)
@@ -230,7 +223,7 @@ public partial class RepairsPage : Page
                               $"{repair.RepairDate:dd.MM.yyyy}?"))
             return;
 
-        if (TryRun(() => _repairService.Delete(repair.Id)))
+        if (TryRun(() => DataService.DeleteRepair(repair.Id)))
         {
             Messages.ShowInfo("Запись о ремонте удалена.");
             LoadRepairs();
@@ -239,7 +232,7 @@ public partial class RepairsPage : Page
 
     private void MarkInRepairButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_authorization.CanManageRepairs)
+        if (!Access.CanManageRepairs)
             return;
 
         if (RepairsGrid.SelectedItem is not RepairItem repair)
@@ -248,7 +241,7 @@ public partial class RepairsPage : Page
             return;
         }
 
-        if (TryRun(() => _repairService.SetEquipmentStatus(repair.EquipmentId, "В ремонте")))
+        if (TryRun(() => DataService.SetEquipmentStatus(repair.EquipmentId, "В ремонте")))
         {
             Messages.ShowInfo("Оборудование переведено в статус «В ремонте».");
             LoadRepairs();
@@ -257,7 +250,7 @@ public partial class RepairsPage : Page
 
     private void MarkRepairedButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_authorization.CanManageRepairs)
+        if (!Access.CanManageRepairs)
             return;
 
         if (RepairsGrid.SelectedItem is not RepairItem repair)
@@ -266,7 +259,7 @@ public partial class RepairsPage : Page
             return;
         }
 
-        if (TryRun(() => _repairService.SetEquipmentStatus(repair.EquipmentId, "В работе")))
+        if (TryRun(() => DataService.SetEquipmentStatus(repair.EquipmentId, "В работе")))
         {
             Messages.ShowInfo("Ремонт завершён. Оборудование переведено в статус «В работе».");
             LoadRepairs();
@@ -275,7 +268,7 @@ public partial class RepairsPage : Page
 
     private void RepairsGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (_authorization.CanManageRepairs && RepairsGrid.SelectedItem is RepairItem)
+        if (Access.CanManageRepairs && RepairsGrid.SelectedItem is RepairItem)
             EditButton_Click(sender, e);
     }
 

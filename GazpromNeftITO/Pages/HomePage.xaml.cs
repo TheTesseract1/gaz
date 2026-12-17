@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using GazpromNeftITO.Data;
 using GazpromNeftITO.Logic;
 using GazpromNeftITO.Models;
 
@@ -7,12 +8,9 @@ namespace GazpromNeftITO.Pages;
 
 public partial class HomePage : Page
 {
-    private readonly AppServices _services;
-
-    public HomePage(AppServices services)
+    public HomePage()
     {
         InitializeComponent();
-        _services = services;
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -25,17 +23,17 @@ public partial class HomePage : Page
             ? string.Empty
             : $"{user.PositionName} · {user.DepartmentName}";
 
-        RightsText.Text = _services.Authorization.RoleDescription;
+        RightsText.Text = Access.RoleDescription;
 
         try
         {
-            EquipmentCountText.Text = _services.Equipment.GetAll().Count.ToString();
-            RepairsCountText.Text = _services.Repairs.GetAll().Count.ToString();
-            EmployeesCountText.Text = _services.Employees.GetAll().Count.ToString();
-            SoftwareCountText.Text = _services.References
-                .GetTable(ReferenceTable.SoftwareLicenses).Rows.Count.ToString();
+            EquipmentCountText.Text = DataService.GetEquipment().Count.ToString();
+            RepairsCountText.Text = DataService.GetRepairs().Count.ToString();
+            EmployeesCountText.Text = DataService.GetEmployees().Count.ToString();
+            SoftwareCountText.Text = DataService
+                .GetReferenceTable(ReferenceTable.SoftwareLicenses).Rows.Count.ToString();
 
-            RecentRepairsGrid.ItemsSource = _services.Repairs.GetAll()
+            RecentRepairsGrid.ItemsSource = DataService.GetRepairs()
                 .Take(5)
                 .ToList();
         }

@@ -21,7 +21,6 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                 <Button Content="Обновить" Click="RefreshButton_Click" />
-                <Button Content="Экспорт в CSV" Style="{StaticResource AccentButton}" Click="ExportButton_Click" />
             </StackPanel>
         </Grid>
 

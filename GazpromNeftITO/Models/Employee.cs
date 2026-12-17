@@ -5,6 +5,10 @@ namespace GazpromNeftITO.Models;
 /// </summary>
 public sealed class Employee
 {
+    public const string HeadPosition = "Начальник отдела";
+    public const string ItSupportPosition = "Специалист ИТ-поддержки";
+    public const string ElectricianPosition = "Техник-электрик";
+
     public int Id { get; set; }
     public string LastName { get; set; } = string.Empty;
     public string FirstName { get; set; } = string.Empty;
@@ -30,4 +34,12 @@ public sealed class Employee
             return $"{first}{last}".ToUpperInvariant();
         }
     }
+
+    public bool IsDepartmentHead => Same(PositionName, HeadPosition);
+    public bool IsItSupport => Same(PositionName, ItSupportPosition);
+    public bool IsElectrician =>
+        Same(PositionName, ElectricianPosition) || Same(DepartmentName, ElectricianPosition);
+
+    private static bool Same(string? left, string right) =>
+        string.Equals((left ?? string.Empty).Trim(), right, StringComparison.OrdinalIgnoreCase);
 }

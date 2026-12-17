@@ -12,32 +12,24 @@ namespace GazpromNeftITO.Pages;
 
 public partial class EquipmentPage : Page
 {
-    private readonly IEquipmentService _equipmentService;
-    private readonly IEquipmentDictionaryService _dictionaryService;
-    private readonly IAuthorizationService _authorization;
     private bool _loaded;
 
-    public EquipmentPage(IEquipmentService equipmentService,
-        IEquipmentDictionaryService dictionaryService,
-        IAuthorizationService authorization)
+    public EquipmentPage()
     {
         InitializeComponent();
-        _equipmentService = equipmentService;
-        _dictionaryService = dictionaryService;
-        _authorization = authorization;
     }
 
-    public bool CanManageEquipment => _authorization.CanManageEquipment;
+    public bool CanManageEquipment => Access.CanManageEquipment;
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
         try
         {
             List<LookupItem> statuses = new() { new LookupItem { Id = 0, Name = "Все статусы" } };
-            statuses.AddRange(_equipmentService.GetStatuses());
+            statuses.AddRange(DataService.GetStatuses());
 
             List<LookupItem> categories = new() { new LookupItem { Id = 0, Name = "Все категории" } };
-            categories.AddRange(_equipmentService.GetCategories());
+            categories.AddRange(DataService.GetCategories());
 
             StatusFilterComboBox.ItemsSource = statuses;
             CategoryFilterComboBox.ItemsSource = categories;
@@ -66,7 +58,7 @@ public partial class EquipmentPage : Page
             int? statusId = StatusFilterComboBox.SelectedValue is int status && status > 0 ? status : null;
             int? categoryId = CategoryFilterComboBox.SelectedValue is int category && category > 0 ? category : null;
 
-            List<EquipmentItem> equipment = _equipmentService.GetAll(
+            List<EquipmentItem> equipment = DataService.GetEquipment(
                 SearchTextBox.Text, statusId, categoryId);
 
             string sortKey = (SortComboBox.SelectedItem as ComboBoxItem)?.Tag as string
@@ -136,9 +128,9 @@ public partial class EquipmentPage : Page
                 {
                     EditField.Text("inventoryNumber", "Инвентарный номер"),
                     EditField.Text("serialNumber", "Серийный номер"),
-                    EditField.Choice("modelId", "Модель", _equipmentService.GetModels()),
-                    EditField.Choice("statusId", "Статус", _equipmentService.GetStatuses()),
-                    EditField.Choice("contractId", "Договор поставки", _equipmentService.GetContracts())
+                    EditField.Choice("modelId", "Модель", DataService.GetModels()),
+                    EditField.Choice("statusId", "Статус", DataService.GetStatuses()),
+                    EditField.Choice("contractId", "Договор поставки", DataService.GetContracts())
                 });
 
             if (dialog.ShowDialog() != true)
@@ -153,7 +145,7 @@ public partial class EquipmentPage : Page
                 ContractId = GetInt(dialog.Values, "contractId")
             };
 
-            if (TryRun(() => _equipmentService.AddEquipment(equipment)))
+            if (TryRun(() => DataService.AddEquipment(equipment)))
             {
                 Messages.ShowInfo("Оборудование добавлено в реестр.");
                 LoadEquipment();
@@ -194,9 +186,9 @@ public partial class EquipmentPage : Page
                 {
                     EditField.Text("inventoryNumber", "Инвентарный номер"),
                     EditField.Text("serialNumber", "Серийный номер"),
-                    EditField.Choice("modelId", "Модель", _equipmentService.GetModels()),
-                    EditField.Choice("statusId", "Статус", _equipmentService.GetStatuses()),
-                    EditField.Choice("contractId", "Договор поставки", _equipmentService.GetContracts())
+                    EditField.Choice("modelId", "Модель", DataService.GetModels()),
+                    EditField.Choice("statusId", "Статус", DataService.GetStatuses()),
+                    EditField.Choice("contractId", "Договор поставки", DataService.GetContracts())
                 },
                 initial);
 
@@ -212,7 +204,7 @@ public partial class EquipmentPage : Page
                 ContractId = GetInt(dialog.Values, "contractId")
             };
 
-            if (TryRun(() => _equipmentService.UpdateEquipment(equipment.Id, updated)))
+            if (TryRun(() => DataService.UpdateEquipment(equipment.Id, updated)))
             {
                 Messages.ShowInfo("Данные оборудования сохранены.");
                 LoadEquipment();
@@ -239,7 +231,7 @@ public partial class EquipmentPage : Page
                               "Удаление невозможно, если на оборудование ссылаются ремонты, ПО или перемещения."))
             return;
 
-        if (TryRun(() => _equipmentService.DeleteEquipment(equipment.Id)))
+        if (TryRun(() => DataService.DeleteEquipment(equipment.Id)))
         {
             Messages.ShowInfo("Оборудование удалено.");
             LoadEquipment();
@@ -288,49 +280,49 @@ public partial class EquipmentPage : Page
 
     private void LoadModels()
     {
-        DataTable table = _dictionaryService.GetModelsTable();
+        DataTable table = DataService.GetModelsTable();
         ModelsGrid.ItemsSource = table.DefaultView;
         ModelsCountText.Text = $"Моделей: {table.Rows.Count}";
     }
 
     private void LoadStatuses()
     {
-        DataTable table = _dictionaryService.GetStatusesTable();
+        DataTable table = DataService.GetStatusesTable();
         StatusesGrid.ItemsSource = table.DefaultView;
         StatusesCountText.Text = $"Статусов: {table.Rows.Count}";
     }
 
     private void LoadContracts()
     {
-        DataTable table = _dictionaryService.GetContractsTable();
+        DataTable table = DataService.GetContractsTable();
         ContractsGrid.ItemsSource = table.DefaultView;
         ContractsCountText.Text = $"Договоров: {table.Rows.Count}";
     }
 
     private void LoadSuppliers()
     {
-        DataTable table = _dictionaryService.GetSuppliersTable();
+        DataTable table = DataService.GetSuppliersTable();
         SuppliersGrid.ItemsSource = table.DefaultView;
         SuppliersCountText.Text = $"Поставщиков: {table.Rows.Count}";
     }
 
     private void LoadSoftware()
     {
-        DataTable table = _dictionaryService.GetSoftwareTable();
+        DataTable table = DataService.GetSoftwareTable();
         SoftwareGrid.ItemsSource = table.DefaultView;
         SoftwareCountText.Text = $"Программ: {table.Rows.Count}";
     }
 
     private void LoadInstalled()
     {
-        DataTable table = _dictionaryService.GetInstalledSoftwareTable();
+        DataTable table = DataService.GetInstalledSoftwareTable();
         InstalledGrid.ItemsSource = table.DefaultView;
         InstalledCountText.Text = $"Записей об установке: {table.Rows.Count}";
     }
 
     private void LoadMovements()
     {
-        DataTable table = _dictionaryService.GetMovementsTable();
+        DataTable table = DataService.GetMovementsTable();
         MovementsGrid.ItemsSource = table.DefaultView;
         MovementsCountText.Text = $"Перемещений: {table.Rows.Count}";
     }
@@ -380,15 +372,15 @@ public partial class EquipmentPage : Page
                     new[]
                     {
                         EditField.Text("name", "Название модели"),
-                        EditField.Choice("manufacturerId", "Производитель", _equipmentService.GetManufacturers()),
-                        EditField.Choice("categoryId", "Категория", _equipmentService.GetCategories()),
+                        EditField.Choice("manufacturerId", "Производитель", DataService.GetManufacturers()),
+                        EditField.Choice("categoryId", "Категория", DataService.GetCategories()),
                         EditField.Multiline("specifications", "Характеристики", required: false)
                     });
 
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.AddModel(
+                if (TryRun(() => DataService.AddModel(
                         GetString(dialog.Values, "name"),
                         GetInt(dialog.Values, "manufacturerId"),
                         GetInt(dialog.Values, "categoryId"),
@@ -409,7 +401,7 @@ public partial class EquipmentPage : Page
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.AddStatus(GetString(dialog.Values, "name"))))
+                if (TryRun(() => DataService.AddStatus(GetString(dialog.Values, "name"))))
                 {
                     Messages.ShowInfo("Статус добавлен.");
                     LoadStatuses();
@@ -425,13 +417,13 @@ public partial class EquipmentPage : Page
                     {
                         EditField.Text("number", "Номер договора"),
                         EditField.Date("date", "Дата договора", required: false),
-                        EditField.Choice("supplierId", "Поставщик", _equipmentService.GetSuppliers())
+                        EditField.Choice("supplierId", "Поставщик", DataService.GetSuppliers())
                     });
 
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.AddContract(
+                if (TryRun(() => DataService.AddContract(
                         GetString(dialog.Values, "number"),
                         GetDate(dialog.Values, "date"),
                         GetInt(dialog.Values, "supplierId"))))
@@ -458,7 +450,7 @@ public partial class EquipmentPage : Page
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.AddSupplier(
+                if (TryRun(() => DataService.AddSupplier(
                         GetString(dialog.Values, "name"),
                         GetStringOrNull(dialog.Values, "contactPerson"),
                         GetStringOrNull(dialog.Values, "phone"),
@@ -485,7 +477,7 @@ public partial class EquipmentPage : Page
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.AddSoftware(
+                if (TryRun(() => DataService.AddSoftware(
                         GetString(dialog.Values, "name"),
                         GetStringOrNull(dialog.Values, "licenseKey"),
                         GetDate(dialog.Values, "expirationDate"))))
@@ -502,15 +494,15 @@ public partial class EquipmentPage : Page
                     "Выберите оборудование, программу и дату установки.",
                     new[]
                     {
-                        EditField.Choice("equipmentId", "Оборудование", _equipmentService.GetEquipmentLookup()),
-                        EditField.Choice("softwareId", "Программа", _equipmentService.GetSoftware()),
+                        EditField.Choice("equipmentId", "Оборудование", DataService.GetEquipmentLookup()),
+                        EditField.Choice("softwareId", "Программа", DataService.GetSoftware()),
                         EditField.Date("installDate", "Дата установки", required: false)
                     });
 
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.AddInstalledSoftware(
+                if (TryRun(() => DataService.AddInstalledSoftware(
                         GetInt(dialog.Values, "equipmentId"),
                         GetInt(dialog.Values, "softwareId"),
                         GetDate(dialog.Values, "installDate"))))
@@ -527,9 +519,9 @@ public partial class EquipmentPage : Page
                     "Выдача оборудования сотруднику в кабинет. Дату возврата можно заполнить позже.",
                     new[]
                     {
-                        EditField.Choice("equipmentId", "Оборудование", _equipmentService.GetEquipmentLookup()),
-                        EditField.Choice("employeeId", "Сотрудник", _equipmentService.GetEmployees()),
-                        EditField.Choice("locationId", "Кабинет", _equipmentService.GetLocations()),
+                        EditField.Choice("equipmentId", "Оборудование", DataService.GetEquipmentLookup()),
+                        EditField.Choice("employeeId", "Сотрудник", DataService.GetEmployeesLookup()),
+                        EditField.Choice("locationId", "Кабинет", DataService.GetLocations()),
                         EditField.Date("moveDate", "Дата выдачи", required: true),
                         EditField.Date("returnDate", "Дата возврата", required: false)
                     });
@@ -537,7 +529,7 @@ public partial class EquipmentPage : Page
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.AddMovement(
+                if (TryRun(() => DataService.AddMovement(
                         GetInt(dialog.Values, "equipmentId"),
                         GetInt(dialog.Values, "employeeId"),
                         GetInt(dialog.Values, "locationId"),
@@ -584,8 +576,8 @@ public partial class EquipmentPage : Page
                     new[]
                     {
                         EditField.Text("name", "Название модели"),
-                        EditField.Choice("manufacturerId", "Производитель", _equipmentService.GetManufacturers()),
-                        EditField.Choice("categoryId", "Категория", _equipmentService.GetCategories()),
+                        EditField.Choice("manufacturerId", "Производитель", DataService.GetManufacturers()),
+                        EditField.Choice("categoryId", "Категория", DataService.GetCategories()),
                         EditField.Multiline("specifications", "Характеристики", required: false)
                     },
                     initial);
@@ -593,7 +585,7 @@ public partial class EquipmentPage : Page
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.UpdateModel(
+                if (TryRun(() => DataService.UpdateModel(
                         RowInt(row, "_id"),
                         GetString(dialog.Values, "name"),
                         GetInt(dialog.Values, "manufacturerId"),
@@ -616,7 +608,7 @@ public partial class EquipmentPage : Page
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.UpdateStatus(
+                if (TryRun(() => DataService.UpdateStatus(
                         RowInt(row, "_id"), GetString(dialog.Values, "name"))))
                 {
                     Messages.ShowInfo("Статус сохранён.");
@@ -640,14 +632,14 @@ public partial class EquipmentPage : Page
                     {
                         EditField.Text("number", "Номер договора"),
                         EditField.Date("date", "Дата договора", required: false),
-                        EditField.Choice("supplierId", "Поставщик", _equipmentService.GetSuppliers())
+                        EditField.Choice("supplierId", "Поставщик", DataService.GetSuppliers())
                     },
                     initial);
 
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.UpdateContract(
+                if (TryRun(() => DataService.UpdateContract(
                         RowInt(row, "_id"),
                         GetString(dialog.Values, "number"),
                         GetDate(dialog.Values, "date"),
@@ -685,7 +677,7 @@ public partial class EquipmentPage : Page
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.UpdateSupplier(
+                if (TryRun(() => DataService.UpdateSupplier(
                         RowInt(row, "_id"),
                         GetString(dialog.Values, "name"),
                         GetStringOrNull(dialog.Values, "contactPerson"),
@@ -721,7 +713,7 @@ public partial class EquipmentPage : Page
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.UpdateSoftware(
+                if (TryRun(() => DataService.UpdateSoftware(
                         RowInt(row, "_id"),
                         GetString(dialog.Values, "name"),
                         GetStringOrNull(dialog.Values, "licenseKey"),
@@ -748,9 +740,9 @@ public partial class EquipmentPage : Page
                     "Измените оборудование, сотрудника, кабинет или даты.",
                     new[]
                     {
-                        EditField.Choice("equipmentId", "Оборудование", _equipmentService.GetEquipmentLookup()),
-                        EditField.Choice("employeeId", "Сотрудник", _equipmentService.GetEmployees()),
-                        EditField.Choice("locationId", "Кабинет", _equipmentService.GetLocations()),
+                        EditField.Choice("equipmentId", "Оборудование", DataService.GetEquipmentLookup()),
+                        EditField.Choice("employeeId", "Сотрудник", DataService.GetEmployeesLookup()),
+                        EditField.Choice("locationId", "Кабинет", DataService.GetLocations()),
                         EditField.Date("moveDate", "Дата выдачи", required: true),
                         EditField.Date("returnDate", "Дата возврата", required: false)
                     },
@@ -759,7 +751,7 @@ public partial class EquipmentPage : Page
                 if (dialog.ShowDialog() != true)
                     return;
 
-                if (TryRun(() => _dictionaryService.UpdateMovement(
+                if (TryRun(() => DataService.UpdateMovement(
                         RowInt(row, "_id"),
                         GetInt(dialog.Values, "equipmentId"),
                         GetInt(dialog.Values, "employeeId"),
@@ -810,13 +802,13 @@ public partial class EquipmentPage : Page
 
         bool success = tag switch
         {
-            "Models" => TryRun(() => _dictionaryService.DeleteModel(id)),
-            "Statuses" => TryRun(() => _dictionaryService.DeleteStatus(id)),
-            "Contracts" => TryRun(() => _dictionaryService.DeleteContract(id)),
-            "Suppliers" => TryRun(() => _dictionaryService.DeleteSupplier(id)),
-            "Software" => TryRun(() => _dictionaryService.DeleteSoftware(id)),
-            "Installed" => TryRun(() => _dictionaryService.DeleteInstalledSoftware(id)),
-            "Movements" => TryRun(() => _dictionaryService.DeleteMovement(id)),
+            "Models" => TryRun(() => DataService.DeleteModel(id)),
+            "Statuses" => TryRun(() => DataService.DeleteStatus(id)),
+            "Contracts" => TryRun(() => DataService.DeleteContract(id)),
+            "Suppliers" => TryRun(() => DataService.DeleteSupplier(id)),
+            "Software" => TryRun(() => DataService.DeleteSoftware(id)),
+            "Installed" => TryRun(() => DataService.DeleteInstalledSoftware(id)),
+            "Movements" => TryRun(() => DataService.DeleteMovement(id)),
             _ => false
         };
 

@@ -27,13 +27,11 @@ public partial class MainWindow : Window
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr window);
 
-    private readonly AppServices _services;
     private readonly List<(string Title, string Subtitle)> _history = new();
 
     public MainWindow()
     {
         InitializeComponent();
-        _services = AppServices.Create();
         SourceInitialized += MainWindow_SourceInitialized;
         ShowLogin();
     }
@@ -80,7 +78,7 @@ public partial class MainWindow : Window
         while (MainFrame.CanGoBack)
             MainFrame.RemoveBackEntry();
 
-        MainFrame.Navigate(new LoginPage(_services.AuthService, this));
+        MainFrame.Navigate(new LoginPage());
     }
 
     public void ShowShell()
@@ -99,8 +97,8 @@ public partial class MainWindow : Window
         UserRoleText.Text = Session.CurrentUser.PositionName;
         UserDepartmentText.Text = Session.CurrentUser.DepartmentName;
         UserInitialsText.Text = Session.CurrentUser.Initials;
-        RoleDescriptionText.Text = _services.Authorization.RoleDescription;
-        HeaderRoleText.Text = _services.Authorization.RoleTitle;
+        RoleDescriptionText.Text = Access.RoleDescription;
+        HeaderRoleText.Text = Access.RoleTitle;
 
         Title = $"Газпромнефть ИТО — {Session.CurrentUser.FullName}";
 
@@ -114,14 +112,14 @@ public partial class MainWindow : Window
 
     public void OpenHomePage()
     {
-        Navigate(new HomePage(_services), "Главная",
+        Navigate(new HomePage(), "Главная",
             "Сводка по оборудованию, ремонтам и сотрудникам");
     }
 
     public void OpenEquipmentPage()
     {
         Navigate(
-            new EquipmentPage(_services.Equipment, _services.EquipmentDictionaries, _services.Authorization),
+            new EquipmentPage(),
             "Оборудование",
             "Учёт техники, моделей, статусов, договоров, поставщиков, ПО и перемещений");
     }
@@ -129,7 +127,7 @@ public partial class MainWindow : Window
     public void OpenRepairsPage()
     {
         Navigate(
-            new RepairsPage(_services.Repairs, _services.Equipment, _services.Authorization),
+            new RepairsPage(),
             "Ремонты",
             "История неисправностей и стоимость ремонтных работ");
     }
@@ -137,7 +135,7 @@ public partial class MainWindow : Window
     public void OpenEmployeesPage()
     {
         Navigate(
-            new EmployeesPage(_services.Employees, _services.Authorization),
+            new EmployeesPage(),
             "Сотрудники",
             "Штат компании, должности и права доступа");
     }
@@ -145,7 +143,7 @@ public partial class MainWindow : Window
     public void OpenReferencesPage()
     {
         Navigate(
-            new ReferencesPage(_services.References),
+            new ReferencesPage(),
             "Все справочники",
             "Просмотр всех таблиц базы данных компании");
     }
